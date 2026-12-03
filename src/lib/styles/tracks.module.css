@@ -72,7 +72,10 @@
   margin: 0 auto;
   margin-left: calc(5% + 25px);
   margin-top: 1.5rem;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: #ff8e2a transparent;
+  padding-bottom: 0.5rem;
   position: relative;
   z-index: 2;
 }
@@ -83,7 +86,6 @@
   flex-direction: row;
   flex-wrap: nowrap;
   gap: 2rem;
-  animation: conveyorMove 25s linear infinite;
   width: fit-content;
 }
 
@@ -93,15 +95,6 @@
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
-}
-
-@keyframes conveyorMove {
-  0% {
-    transform: translateX(-50%);
-  }
-  100% {
-    transform: translateX(0);
-  }
 }
 
 /* Track items container */
@@ -341,9 +334,7 @@
     display: none;
   }
 
-  /* Stop the conveyor animation */
   .conveyorBelt {
-    animation: none;
     gap: 0.5rem;
     padding: 0 0.75rem;
   }

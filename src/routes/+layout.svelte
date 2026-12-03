@@ -1,28 +1,6 @@
 <script>
 	import '../app.css';
-	import LoadingScreen from '$lib/components/LoadingScreen.svelte';
 	import GoogleAnalytics from '$lib/components/GoogleAnalytics.svelte';
-	import { onMount } from 'svelte';
-	import { navigating } from '$app/stores';
-	
-	let isLoading = false;
-	let isInitialLoad = true;
-	let minDisplayTime = 300; // Minimum display time in ms
-	let startTime = Date.now();
-	let navigationTimeout = null;
-	let hideTimeout = null;
-	
-	const hideLoading = () => {
-		if (hideTimeout) {
-			clearTimeout(hideTimeout);
-		}
-		const elapsed = Date.now() - startTime;
-		const remaining = Math.max(0, minDisplayTime - elapsed);
-		
-		hideTimeout = setTimeout(() => {
-			isLoading = false;
-		}, remaining);
-	};
 	
 	// Structured data for SEO and LLM understanding
 	// Organization with social media links (sameAs)
@@ -155,70 +133,6 @@
 			"description": "A hardware hackathon is an event where participants build physical hardware projects, combining software and electronics to create innovative solutions."
 		}
 	};
-	
-	onMount(() => {
-		// Lamp intro (inside +page.svelte) handles the initial page reveal.
-		// Listen for its completion via window event.
-		function onLampComplete() {
-			isLoading = false;
-			isInitialLoad = false;
-		}
-		window.addEventListener('lamp-intro-complete', onLampComplete);
-
-		// Handle initial page load (fallback for non-home pages)
-		const handleLoad = () => {
-			// Only auto-hide if lamp intro hasn't taken over
-			setTimeout(() => {
-				if (isInitialLoad) {
-					isInitialLoad = false;
-					hideLoading();
-				}
-			}, 3500); // Fallback: if lamp intro doesn't fire within 3.5s
-		};
-		
-		// Check if page is already loaded
-		if (document.readyState === 'complete') {
-			setTimeout(handleLoad, 100);
-		} else {
-			window.addEventListener('load', handleLoad);
-		}
-		
-		// Monitor navigation for slow loads (after initial load)
-		const unsubscribe = navigating.subscribe((nav) => {
-			if (nav) {
-				// Navigation started - show loading if it takes too long
-				if (navigationTimeout) {
-					clearTimeout(navigationTimeout);
-				}
-				startTime = Date.now();
-				navigationTimeout = setTimeout(() => {
-					if (!isInitialLoad) {
-						isLoading = true;
-					}
-				}, 200);
-			} else {
-				// Navigation completed
-				if (navigationTimeout) {
-					clearTimeout(navigationTimeout);
-				}
-				if (!isInitialLoad) {
-					hideLoading();
-				}
-			}
-		});
-		
-		return () => {
-			window.removeEventListener('lamp-intro-complete', onLampComplete);
-			window.removeEventListener('load', handleLoad);
-			unsubscribe();
-			if (navigationTimeout) {
-				clearTimeout(navigationTimeout);
-			}
-			if (hideTimeout) {
-				clearTimeout(hideTimeout);
-			}
-		};
-	});
 </script>
 
 <svelte:head>
@@ -227,8 +141,6 @@
 	{@html `<script type="application/ld+json">${JSON.stringify(navigationData)}</script>`}
 	{@html `<script type="application/ld+json">${JSON.stringify(eventData)}</script>`}
 </svelte:head>
-
-<LoadingScreen visible={isLoading} />
 
 <GoogleAnalytics />
 
